@@ -5,7 +5,6 @@
 ## 文件说明
 
 - `article-creative.html` - 活力创意风格文章（当前版本）
-- `article-green.html` - 清新文艺风格文章（备选）
 
 ## 使用方法
 
