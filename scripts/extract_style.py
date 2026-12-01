@@ -800,23 +800,24 @@ if __name__ == "__main__":
                 name = args.name or config.get('name', '提取风格')
                 add_style_to_library(name, config)
     else:
+        # 帮助文本一律使用纯 ASCII，避免 Windows GBK 控制台下 UnicodeEncodeError
         print("""
-╔════════════════════════════════════════════════════════════╗
-║          微信公众号风格提取工具 v2.1.0                       ║
-╠════════════════════════════════════════════════════════════╣
-║  功能：从微信公众号文章提取排版风格                         ║
-║  用法：python extract_style.py [选项]                       ║
-╠════════════════════════════════════════════════════════════╣
-║  命令行选项：                                              ║
-║    --url <url>     微信公众号文章URL                        ║
-║    --html <file>   HTML文件路径                             ║
-║    --name <name>   风格名称                                 ║
-║    --save          保存到模板库                             ║
-║    --list          列出已提取的风格                         ║
-║                                                         ║
-║  示例：                                                   ║
-║    python extract_style.py --url "https://mp.weixin.qq..."  ║
-║    python extract_style.py --url "..." --save --name "我的风格" ║
-║    python extract_style.py --list                           ║
-╚════════════════════════════════════════════════════════════╝
+==============================================================
+            微信公众号风格提取工具 v2.1.0
+==============================================================
+  功能：从微信公众号文章提取排版风格
+  用法：python extract_style.py [选项]
+--------------------------------------------------------------
+  命令行选项：
+    --url <链接>     微信公众号文章 URL
+    --html <文件>    HTML 文件路径
+    --name <名称>    风格名称
+    --save           保存到模板库
+    --list           列出已提取的风格
+
+  示例：
+    python extract_style.py --url "https://mp.weixin.qq.com/s/..."
+    python extract_style.py --url "..." --save --name "我的风格"
+    python extract_style.py --list
+==============================================================
         """)

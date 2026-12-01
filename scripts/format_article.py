@@ -213,6 +213,150 @@ def parse_inline_styles(text):
     return text
 
 
+# ============================================================================
+# 渲染模板表（数据驱动）
+# ----------------------------------------------------------------------------
+# 原本每种风格在 convert_to_html 里用 if/elif style_name == "xxx" 硬编码 HTML，
+# 11 种风格 × 多种 block 类型导致 23 个分支、重复度极高。
+# 现在把差异收敛成模板字符串：
+#   DEFAULT_TEMPLATES  —— 所有风格的默认渲染
+#   STYLE_TEMPLATES    —— 仅对需要差异化的风格/block 覆盖
+# 模板占位符：{content} {item} {idx} {url} {alt}，以及 style config 的键（如 {body_color}）
+# ============================================================================
+
+DEFAULT_TEMPLATES = {
+    "h1": '<h1 style="font-size:{h1_size};font-weight:{h1_weight};color:{h1_color};'
+          'text-align:{h1_align};letter-spacing:2px;margin:40px 0 30px 0;line-height:1.5;">{content}</h1>',
+
+    "h2": '<h2 style="font-size:{h2_size};font-weight:{h2_weight};color:{h2_color};'
+          'margin:36px 0 20px 0;padding-left:16px;border-left:3px solid {h2_color};line-height:1.4;">{content}</h2>',
+
+    "h3": '<h3 style="font-size:{h3_size};font-weight:600;color:{h3_color};'
+          'margin:28px 0 12px 0;line-height:1.4;">{content}</h3>',
+
+    "h4": '<h4 style="font-size:15px;font-weight:600;color:{h3_color};'
+          'margin:24px 0 10px 0;line-height:1.4;">{content}</h4>',
+
+    "p": '<p style="font-size:{body_font_size};color:{body_color};'
+         'text-align:justify;line-height:{line_height};margin:{paragraph_margin};'
+         'letter-spacing:{letter_spacing};text-indent:{text_indent};">{content}</p>',
+
+    "quote": '<blockquote style="margin:24px 0;padding:16px 20px;background:{quote_bg};'
+             'border-left:3px solid {quote_border};">'
+             '<p style="font-size:{quote_size};color:{quote_color};line-height:1.8;margin:0;">'
+             '{content}</p></blockquote>',
+
+    "ul": '<li style="font-size:{body_font_size};color:{body_color};line-height:{line_height};'
+          'margin:0 0 12px 0;">'
+          '<span style="color:#888888;">· </span>{item}</li>',
+
+    "ol": '<li style="font-size:{body_font_size};color:{body_color};line-height:{line_height};'
+          'margin:0 0 12px 0;">'
+          '<span style="color:#888888;">{idx}. </span>{item}</li>',
+
+    "image": '<p style="text-align:center;margin:24px 0;">'
+             '<img src="{url}" alt="{alt}" style="max-width:100%;border-radius:4px;" />'
+             '</p><p style="font-size:12px;color:#999999;text-align:center;margin:0 0 24px 0;">{alt}</p>',
+
+    "highlight": '<p style="font-size:{body_font_size};color:{body_color};'
+                 'line-height:{line_height};margin:{paragraph_margin};'
+                 'text-align:center;letter-spacing:{letter_spacing};">{content}</p>',
+}
+
+STYLE_TEMPLATES = {
+    "活力创意": {
+        "h1": '<h1 style="font-size:{h1_size};font-weight:{h1_weight};color:{h1_color};'
+              'text-align:{h1_align};letter-spacing:3px;margin:40px 0 30px 0;line-height:1.4;">{content}</h1>',
+        "h2": '<h2 style="font-size:{h2_size};font-weight:{h2_weight};color:{h2_color};'
+              'margin:32px 0 16px 0;padding:8px 16px;background:#fff5f5;'
+              'border-left:4px solid {h2_color};line-height:1.4;">{content}</h2>',
+        "h3": '<h3 style="font-size:{h3_size};font-weight:bold;color:{h3_color};'
+              'margin:24px 0 12px 0;line-height:1.4;">◆ {content}</h3>',
+        "quote": '<blockquote style="margin:24px 0;padding:16px 20px;background:{quote_bg};'
+                 'border-left:4px solid {quote_border};border-radius:0 8px 8px 0;">'
+                 '<p style="font-size:{quote_size};color:{quote_color};line-height:1.8;margin:0;font-weight:500;">'
+                 '「{content}」</p></blockquote>',
+        "ul": '<li style="font-size:15px;color:{body_color};line-height:1.9;margin:0 0 14px 0;'
+              'padding:12px 16px;background:#fff;border-radius:8px;border:1px solid #f0f0f0;">'
+              '🔸 {item}</li>',
+        "ol": '<li style="font-size:15px;color:{body_color};line-height:1.9;margin:0 0 14px 0;'
+              'padding:14px 18px;background:#fff;border:2px solid #e0e0e0;border-radius:8px;font-weight:600;">'
+              '<span style="display:inline-block;width:28px;height:28px;background:#e0e0e0;color:#666;text-align:center;'
+              'line-height:28px;font-size:14px;margin-right:12px;border-radius:50%;">{idx}</span>{item}</li>',
+        "ol_last": '<li style="font-size:15px;color:{body_color};line-height:1.9;margin:0 0 14px 0;'
+                   'padding:14px 18px;background:#fff;border:2px solid {primary_color};border-radius:8px;font-weight:600;color:{primary_color};">'
+                   '<span style="display:inline-block;width:28px;height:28px;background:{primary_color};color:#fff;text-align:center;'
+                   'line-height:28px;font-size:14px;margin-right:12px;border-radius:50%;">{idx}</span>{item}</li>',
+    },
+
+    "高端知识": {
+        "h1": '<h1 style="font-size:{h1_size};font-weight:{h1_weight};color:{h1_color};'
+              'text-align:center;letter-spacing:4px;margin:40px 0 30px 0;line-height:1.5;padding-bottom:16px;'
+              'border-bottom:2px solid {h1_color};display:inline-block;">{content}</h1>',
+        "h2": '<h2 style="font-size:{h2_size};font-weight:{h2_weight};color:{h2_color};'
+              'margin:40px 0 20px 0;text-align:center;letter-spacing:3px;">◆ {content} ◆</h2>',
+        "h3": '<h3 style="font-size:{h3_size};font-weight:600;color:{h3_color};'
+              'margin:28px 0 14px 0;padding-left:14px;border-left:2px solid {h3_color};'
+              'letter-spacing:1px;line-height:1.4;">{content}</h3>',
+        "quote": '<blockquote style="margin:28px 0;padding:20px 24px;background:{quote_bg};'
+                 'border-radius:8px;border:1px solid #e0e0e0;">'
+                 '<p style="font-size:{quote_size};color:{quote_color};line-height:1.9;margin:0;'
+                 'text-align:center;font-style:italic;">「{content}」</p></blockquote>',
+        "ul": '<li style="font-size:14px;color:{body_color};line-height:1.9;margin:0 0 12px 0;">'
+              '<span style="color:#c4a35a;">◆ </span>{item}</li>',
+        "ol": '<li style="font-size:14px;color:{body_color};line-height:1.9;margin:0 0 12px 0;'
+              'padding:12px 16px;background:{quote_bg};border-left:3px solid {primary_color};">'
+              '<span style="display:inline-block;width:22px;height:22px;background:{primary_color};color:#fff;text-align:center;'
+              'line-height:22px;font-size:12px;margin-right:12px;border-radius:2px;">{idx}</span>{item}</li>',
+        "image": '<p style="text-align:center;margin:24px 0;">'
+                 '<img src="{url}" alt="{alt}" style="max-width:100%;border:1px solid #e0e0e0;" />'
+                 '</p><p style="font-size:12px;color:#999999;text-align:center;margin:0 0 28px 0;letter-spacing:1px;">'
+                 '◇ {alt} ◇</p>',
+    },
+
+    "清新文艺": {
+        "h2": '<h2 style="font-size:{h2_size};font-weight:{h2_weight};color:{h2_color};'
+              'margin:36px 0 20px 0;text-align:center;letter-spacing:2px;">🌿 {content} 🌿</h2>',
+        "ul": '<li style="font-size:14px;color:{body_color};line-height:1.9;margin:0 0 12px 0;">'
+              '<span style="color:#81c784;font-size:16px;">❀ </span>{item}</li>',
+        "image": '<p style="text-align:center;margin:24px 0;">'
+                 '<img src="{url}" alt="{alt}" style="max-width:100%;border-radius:8px;border:1px solid #e0e0e0;" />'
+                 '</p><p style="font-size:12px;color:#888888;text-align:center;margin:0 0 28px 0;letter-spacing:0.5px;">'
+                 '{alt}</p>',
+    },
+
+    "科技未来": {
+        "h2": '<h2 style="font-size:{h2_size};font-weight:{h2_weight};color:{h2_color};'
+              'margin:32px 0 16px 0;padding-left:20px;border-left:3px solid {h2_color};'
+              'line-height:1.4;">{content}</h2>',
+        "quote": '<blockquote style="margin:24px 0;padding:16px 20px;background:{quote_bg};'
+                 'border:1px solid {quote_border};border-radius:4px;">'
+                 '<p style="font-size:{quote_size};color:{quote_color};line-height:1.8;margin:0;">'
+                 '// {content}</p></blockquote>',
+        "ul": '<li style="font-size:14px;color:{body_color};line-height:1.8;margin:0 0 10px 0;">'
+              '<span style="color:#00d4ff;">▸ </span>{item}</li>',
+    },
+
+    "甜美少女": {
+        "h2": '<h2 style="font-size:{h2_size};font-weight:{h2_weight};color:{h2_color};'
+              'margin:36px 0 20px 0;text-align:center;letter-spacing:2px;">♡ {content} ♡</h2>',
+        "ul": '<li style="font-size:14px;color:#7a7a7a;line-height:1.9;margin:0 0 12px 0;">'
+              '<span style="color:#ff9a9e;font-size:14px;">♡ </span>{item}</li>',
+    },
+
+    "温柔治愈": {
+        "quote": '<blockquote style="margin:28px 0;padding:20px 24px;background:{quote_bg};'
+                 'border-radius:16px;border:1px solid #f0e0e0;">'
+                 '<p style="font-size:{quote_size};color:{quote_color};line-height:1.9;margin:0;'
+                 'text-align:center;font-style:italic;">「{content}」</p></blockquote>',
+        "image": '<p style="text-align:center;margin:24px 0;">'
+                 '<img src="{url}" alt="{alt}" style="max-width:100%;border-radius:16px;border:1px solid #f0f0f0;" />'
+                 '</p><p style="font-size:12px;color:#aaaaaa;text-align:center;margin:0 0 28px 0;letter-spacing:0.5px;">'
+                 '🌿 {alt}</p>',
+    },
+}
+
+
 def convert_to_html(blocks, style_name="清新文艺", style_config=None):
     """
     将Markdown结构转换为HTML
@@ -239,256 +383,76 @@ def convert_to_html(blocks, style_name="清新文艺", style_config=None):
     for block in blocks:
         block_type = block['type']
         
-        # ========== H1 标题 ==========
-        if block_type == 'h1':
+    html_parts = []
+
+    # 开始标签
+    html_parts.append(f'<section style="margin:{config["container_margin"]};max-width:{config["max_width"]};">')
+
+    # 渲染上下文：style config 的全部键 + 两个带默认值的派生键
+    render_ctx = dict(config)
+    render_ctx["h1_align"] = config.get("h1_align", "center")
+    render_ctx["text_indent"] = config.get("text_indent", "0")
+
+    style_overrides = STYLE_TEMPLATES.get(style_name, {})
+
+    def render(block_type, **kwargs):
+        """按「风格覆盖 → 默认模板」的顺序取模板并填充占位符。"""
+        template = style_overrides.get(block_type) or DEFAULT_TEMPLATES.get(block_type)
+        if template is None:
+            return ""
+        return template.format(**{**render_ctx, **kwargs})
+
+    for block in blocks:
+        block_type = block['type']
+
+        # ========== 标题 H1-H4 ==========
+        if block_type in ('h1', 'h2', 'h3', 'h4'):
             content = parse_inline_styles(block['content'])
-            align = config.get("h1_align", "center")
-            if style_name == "活力创意":
-                html_parts.append(
-                    f'<h1 style="font-size:{config["h1_size"]};font-weight:{config["h1_weight"]};color:{config["h1_color"]};'
-                    f'text-align:{align};letter-spacing:3px;margin:40px 0 30px 0;line-height:1.4;">{content}</h1>'
-                )
-            elif style_name == "高端知识":
-                html_parts.append(
-                    f'<h1 style="font-size:{config["h1_size"]};font-weight:{config["h1_weight"]};color:{config["h1_color"]};'
-                    f'text-align:center;letter-spacing:4px;margin:40px 0 30px 0;line-height:1.5;padding-bottom:16px;border-bottom:2px solid {config["h1_color"]};display:inline-block;">{content}</h1>'
-                )
-            else:
-                html_parts.append(
-                    f'<h1 style="font-size:{config["h1_size"]};font-weight:{config["h1_weight"]};color:{config["h1_color"]};'
-                    f'text-align:{align};letter-spacing:2px;margin:40px 0 30px 0;line-height:1.5;">{content}</h1>'
-                )
-        
-        # ========== H2 标题 ==========
-        elif block_type == 'h2':
-            content = parse_inline_styles(block['content'])
-            
-            if style_name == "高端知识":
-                html_parts.append(
-                    f'<h2 style="font-size:{config["h2_size"]};font-weight:{config["h2_weight"]};color:{config["h2_color"]};'
-                    f'margin:40px 0 20px 0;text-align:center;letter-spacing:3px;">◆ {content} ◆</h2>'
-                )
-            elif style_name == "活力创意":
-                html_parts.append(
-                    f'<h2 style="font-size:{config["h2_size"]};font-weight:{config["h2_weight"]};color:{config["h2_color"]};'
-                    f'margin:32px 0 16px 0;padding:8px 16px;background:#fff5f5;'
-                    f'border-left:4px solid {config["h2_color"]};line-height:1.4;">{content}</h2>'
-                )
-            elif style_name == "清新文艺":
-                html_parts.append(
-                    f'<h2 style="font-size:{config["h2_size"]};font-weight:{config["h2_weight"]};color:{config["h2_color"]};'
-                    f'margin:36px 0 20px 0;text-align:center;letter-spacing:2px;">🌿 {content} 🌿</h2>'
-                )
-            elif style_name == "科技未来":
-                html_parts.append(
-                    f'<h2 style="font-size:{config["h2_size"]};font-weight:{config["h2_weight"]};color:{config["h2_color"]};'
-                    f'margin:32px 0 16px 0;padding-left:20px;border-left:3px solid {config["h2_color"]};'
-                    f'line-height:1.4;">{content}</h2>'
-                )
-            elif style_name == "甜美少女":
-                html_parts.append(
-                    f'<h2 style="font-size:{config["h2_size"]};font-weight:{config["h2_weight"]};color:{config["h2_color"]};'
-                    f'margin:36px 0 20px 0;text-align:center;letter-spacing:2px;">♡ {content} ♡</h2>'
-                )
-            else:
-                html_parts.append(
-                    f'<h2 style="font-size:{config["h2_size"]};font-weight:{config["h2_weight"]};color:{config["h2_color"]};'
-                    f'margin:36px 0 20px 0;padding-left:16px;border-left:3px solid {config["h2_color"]};line-height:1.4;">{content}</h2>'
-                )
-        
-        # ========== H3 标题 ==========
-        elif block_type == 'h3':
-            content = parse_inline_styles(block['content'])
-            
-            if style_name == "高端知识":
-                html_parts.append(
-                    f'<h3 style="font-size:{config["h3_size"]};font-weight:600;color:{config["h3_color"]};'
-                    f'margin:28px 0 14px 0;padding-left:14px;border-left:2px solid {config["h3_color"]};'
-                    f'letter-spacing:1px;line-height:1.4;">{content}</h3>'
-                )
-            elif style_name == "活力创意":
-                html_parts.append(
-                    f'<h3 style="font-size:{config["h3_size"]};font-weight:bold;color:{config["h3_color"]};'
-                    f'margin:24px 0 12px 0;line-height:1.4;">◆ {content}</h3>'
-                )
-            else:
-                html_parts.append(
-                    f'<h3 style="font-size:{config["h3_size"]};font-weight:600;color:{config["h3_color"]};'
-                    f'margin:28px 0 12px 0;line-height:1.4;">{content}</h3>'
-                )
-        
-        # ========== H4 标题 ==========
-        elif block_type == 'h4':
-            content = parse_inline_styles(block['content'])
-            html_parts.append(
-                f'<h4 style="font-size:15px;font-weight:600;color:{config["h3_color"]};'
-                f'margin:24px 0 10px 0;line-height:1.4;">{content}</h4>'
-            )
-        
+            html_parts.append(render(block_type, content=content))
+
         # ========== 段落 ==========
         elif block_type == 'p':
             content = parse_inline_styles(block['content'])
-            text_indent = config.get("text_indent", "0")
-            html_parts.append(
-                f'<p style="font-size:{config["body_font_size"]};color:{config["body_color"]};'
-                f'text-align:justify;line-height:{config["line_height"]};margin:{config["paragraph_margin"]};'
-                f'letter-spacing:{config["letter_spacing"]};text-indent:{text_indent};">{content}</p>'
-            )
-        
+            html_parts.append(render('p', content=content))
+
         # ========== 引用块 ==========
         elif block_type == 'quote':
             content = parse_inline_styles(block['content'].replace('\n', '<br/>'))
-            
-            if style_name == "高端知识":
-                html_parts.append(
-                    f'<blockquote style="margin:28px 0;padding:20px 24px;background:{config["quote_bg"]};'
-                    f'border-radius:8px;border:1px solid #e0e0e0;">'
-                    f'<p style="font-size:{config["quote_size"]};color:{config["quote_color"]};line-height:1.9;margin:0;'
-                    f'text-align:center;font-style:italic;">「{content}」</p></blockquote>'
-                )
-            elif style_name == "温柔治愈":
-                html_parts.append(
-                    f'<blockquote style="margin:28px 0;padding:20px 24px;background:{config["quote_bg"]};'
-                    f'border-radius:16px;border:1px solid #f0e0e0;">'
-                    f'<p style="font-size:{config["quote_size"]};color:{config["quote_color"]};line-height:1.9;margin:0;'
-                    f'text-align:center;font-style:italic;">「{content}」</p></blockquote>'
-                )
-            elif style_name == "活力创意":
-                html_parts.append(
-                    f'<blockquote style="margin:24px 0;padding:16px 20px;background:{config["quote_bg"]};'
-                    f'border-left:4px solid {config["quote_border"]};border-radius:0 8px 8px 0;">'
-                    f'<p style="font-size:{config["quote_size"]};color:{config["quote_color"]};line-height:1.8;margin:0;font-weight:500;">'
-                    f'「{content}」</p></blockquote>'
-                )
-            elif style_name == "科技未来":
-                html_parts.append(
-                    f'<blockquote style="margin:24px 0;padding:16px 20px;background:{config["quote_bg"]};'
-                    f'border:1px solid {config["quote_border"]};border-radius:4px;">'
-                    f'<p style="font-size:{config["quote_size"]};color:{config["quote_color"]};line-height:1.8;margin:0;">'
-                    f'// {content}</p></blockquote>'
-                )
-            else:
-                html_parts.append(
-                    f'<blockquote style="margin:24px 0;padding:16px 20px;background:{config["quote_bg"]};'
-                    f'border-left:3px solid {config["quote_border"]};">'
-                    f'<p style="font-size:{config["quote_size"]};color:{config["quote_color"]};line-height:1.8;margin:0;">'
-                    f'{content}</p></blockquote>'
-                )
-        
-        # ========== 无序列表 ==========
-        elif block_type == 'ul':
-            list_html = '<ul style="margin:24px 0;padding-left:0;list-style-type:none;">'
-            
-            for item in block['items']:
+            html_parts.append(render('quote', content=content))
+
+        # ========== 无序 / 有序列表 ==========
+        elif block_type in ('ul', 'ol'):
+            items = block['items']
+            list_html = f'<{block_type} style="margin:24px 0;padding-left:0;list-style-type:none;">'
+            for idx, item in enumerate(items, 1):
                 item = parse_inline_styles(item)
-                
-                if style_name == "活力创意":
-                    list_html += f'<li style="font-size:15px;color:{config["body_color"]};line-height:1.9;margin:0 0 14px 0;' \
-                                f'padding:12px 16px;background:#fff;border-radius:8px;border:1px solid #f0f0f0;">' \
-                                f'🔸 {item}</li>'
-                elif style_name == "高端知识":
-                    list_html += f'<li style="font-size:14px;color:{config["body_color"]};line-height:1.9;margin:0 0 12px 0;">' \
-                                f'<span style="color:#c4a35a;">◆ </span>{item}</li>'
-                elif style_name == "清新文艺":
-                    list_html += f'<li style="font-size:14px;color:{config["body_color"]};line-height:1.9;margin:0 0 12px 0;">' \
-                                f'<span style="color:#81c784;font-size:16px;">❀ </span>{item}</li>'
-                elif style_name == "甜美少女":
-                    list_html += f'<li style="font-size:14px;color:#7a7a7a;line-height:1.9;margin:0 0 12px 0;">' \
-                                f'<span style="color:#ff9a9e;font-size:14px;">♡ </span>{item}</li>'
-                elif style_name == "科技未来":
-                    list_html += f'<li style="font-size:14px;color:{config["body_color"]};line-height:1.8;margin:0 0 10px 0;">' \
-                                f'<span style="color:#00d4ff;">▸ </span>{item}</li>'
-                else:
-                    list_html += f'<li style="font-size:{config["body_font_size"]};color:{config["body_color"]};line-height:{config["line_height"]};' \
-                                f'margin:0 0 12px 0;">' \
-                                f'<span style="color:#888888;">· </span>{item}</li>'
-            
-            list_html += '</ul>'
+                # 活力创意风格的最后一项有序列表需要高亮，用 ol_last 模板覆盖
+                key = 'ol_last' if (block_type == 'ol' and idx == len(items)
+                                    and 'ol_last' in style_overrides) else block_type
+                list_html += render(key, item=item, idx=idx)
+            list_html += f'</{block_type}>'
             html_parts.append(list_html)
-        
-        # ========== 有序列表 ==========
-        elif block_type == 'ol':
-            list_html = '<ol style="margin:24px 0;padding-left:0;list-style-type:none;">'
-            
-            for idx, item in enumerate(block['items'], 1):
-                item = parse_inline_styles(item)
-                
-                if style_name == "活力创意":
-                    if idx == len(block['items']):
-                        list_html += f'<li style="font-size:15px;color:{config["body_color"]};line-height:1.9;margin:0 0 14px 0;' \
-                                    f'padding:14px 18px;background:#fff;border:2px solid {config["primary_color"]};border-radius:8px;font-weight:600;color:{config["primary_color"]};">' \
-                                    f'<span style="display:inline-block;width:28px;height:28px;background:{config["primary_color"]};color:#fff;text-align:center;' \
-                                    f'line-height:28px;font-size:14px;margin-right:12px;border-radius:50%;">{idx}</span>{item}</li>'
-                    else:
-                        list_html += f'<li style="font-size:15px;color:{config["body_color"]};line-height:1.9;margin:0 0 14px 0;' \
-                                    f'padding:14px 18px;background:#fff;border:2px solid #e0e0e0;border-radius:8px;font-weight:600;">' \
-                                    f'<span style="display:inline-block;width:28px;height:28px;background:#e0e0e0;color:#666;text-align:center;' \
-                                    f'line-height:28px;font-size:14px;margin-right:12px;border-radius:50%;">{idx}</span>{item}</li>'
-                elif style_name == "高端知识":
-                    list_html += f'<li style="font-size:14px;color:{config["body_color"]};line-height:1.9;margin:0 0 12px 0;' \
-                                f'padding:12px 16px;background:{config["quote_bg"]};border-left:3px solid {config["primary_color"]};">' \
-                                f'<span style="display:inline-block;width:22px;height:22px;background:{config["primary_color"]};color:#fff;text-align:center;' \
-                                f'line-height:22px;font-size:12px;margin-right:12px;border-radius:2px;">{idx}</span>{item}</li>'
-                else:
-                    list_html += f'<li style="font-size:{config["body_font_size"]};color:{config["body_color"]};line-height:{config["line_height"]};' \
-                                f'margin:0 0 12px 0;">' \
-                                f'<span style="color:#888888;">{idx}. </span>{item}</li>'
-            
-            list_html += '</ol>'
-            html_parts.append(list_html)
-        
+
         # ========== 图片 ==========
         elif block_type == 'image':
-            alt = block.get('alt', '')
-            url = block.get('url', '')
-            
-            if style_name == "高端知识":
-                html_parts.append(
-                    f'<p style="text-align:center;margin:24px 0;">'
-                    f'<img src="{url}" alt="{alt}" style="max-width:100%;border:1px solid #e0e0e0;" />'
-                    f'</p><p style="font-size:12px;color:#999999;text-align:center;margin:0 0 28px 0;letter-spacing:1px;">'
-                    f'◇ {alt} ◇</p>'
-                )
-            elif style_name == "温柔治愈":
-                html_parts.append(
-                    f'<p style="text-align:center;margin:24px 0;">'
-                    f'<img src="{url}" alt="{alt}" style="max-width:100%;border-radius:16px;border:1px solid #f0f0f0;" />'
-                    f'</p><p style="font-size:12px;color:#aaaaaa;text-align:center;margin:0 0 28px 0;letter-spacing:0.5px;">'
-                    f'🌿 {alt}</p>'
-                )
-            elif style_name == "清新文艺":
-                html_parts.append(
-                    f'<p style="text-align:center;margin:24px 0;">'
-                    f'<img src="{url}" alt="{alt}" style="max-width:100%;border-radius:8px;border:1px solid #e0e0e0;" />'
-                    f'</p><p style="font-size:12px;color:#888888;text-align:center;margin:0 0 28px 0;letter-spacing:0.5px;">'
-                    f'{alt}</p>'
-                )
-            else:
-                html_parts.append(
-                    f'<p style="text-align:center;margin:24px 0;">'
-                    f'<img src="{url}" alt="{alt}" style="max-width:100%;border-radius:4px;" />'
-                    f'</p><p style="font-size:12px;color:#999999;text-align:center;margin:0 0 24px 0;">{alt}</p>'
-                )
-        
+            html_parts.append(render('image',
+                                     url=block.get('url', ''),
+                                     alt=block.get('alt', '')))
+
         # ========== 分割线 ==========
         elif block_type == 'divider':
             html_parts.append(get_divider(style_name, config["divider_style"]))
-        
+
         # ========== 人物卡片（高端知识风格） ==========
         elif block_type == 'person_card':
             html_parts.append(block['content'])  # 保持原始HTML
             continue
-        
+
         # ========== 关键词高亮 ==========
         elif block_type == 'highlight':
             content = parse_inline_styles(block['content'])
-            html_parts.append(
-                f'<p style="font-size:{config["body_font_size"]};color:{config["body_color"]};'
-                f'line-height:{config["line_height"]};margin:{config["paragraph_margin"]};'
-                f'text-align:center;letter-spacing:{config["letter_spacing"]};">{content}</p>'
-            )
+            html_parts.append(render('highlight', content=content))
             continue
-    
     # 结束标签
     html_parts.append('<p style="height:40px;"></p>')
     html_parts.append('</section>')
@@ -641,27 +605,28 @@ if __name__ == "__main__":
         print(html)
     else:
         # 显示帮助信息
+        # 帮助文本一律使用纯 ASCII，避免 Windows GBK 控制台下 UnicodeEncodeError
         print("""
-╔════════════════════════════════════════════════════════════╗
-║          微信公众号排版工具 v2.1.0                         ║
-╠════════════════════════════════════════════════════════════╣
-║  功能：将Markdown转换为微信公众号可用的HTML                ║
-║  用法：python format_article.py [选项]                     ║
-╠════════════════════════════════════════════════════════════╣
-║  命令行选项：                                              ║
-║    --list          列出所有可用风格                         ║
-║    --preview <名>  预览指定风格的详情                       ║
-║    --input <file>  输入的Markdown文件                       ║
-║    --output <file> 输出的HTML文件                          ║
-║    --style <name>  排版风格（默认：清新文艺）               ║
-║                                                         ║
-║  可用风格：                                               ║
-║    极简商务 | 清新文艺 | 活力创意 | 高端质感 | 复古优雅    ║
-║    科技未来 | 温柔治愈 | 杂志编辑 | 自然生态 | 甜美少女     ║
-║    高端知识                                               ║
-║                                                         ║
-║  示例：                                                   ║
-║    python format_article.py --list                         ║
-║    python format_article.py --input article.md --style 高端知识 ║
-╚════════════════════════════════════════════════════════════╝
+==============================================================
+            微信公众号排版工具 v2.1.0
+==============================================================
+  功能：将 Markdown 转换为微信公众号可用的 HTML
+  用法：python format_article.py [选项]
+--------------------------------------------------------------
+  命令行选项：
+    --list            列出所有可用风格
+    --preview <名称>  预览指定风格的详情
+    --input <文件>    输入的 Markdown 文件
+    --output <文件>   输出的 HTML 文件
+    --style <名称>    排版风格（默认：清新文艺）
+
+  可用风格：
+    极简商务 | 清新文艺 | 活力创意 | 高端质感 | 复古优雅
+    科技未来 | 温柔治愈 | 杂志编辑 | 自然生态 | 甜美少女
+    高端知识
+
+  示例：
+    python format_article.py --list
+    python format_article.py --input article.md --style 高端知识
+==============================================================
         """)

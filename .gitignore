@@ -27,5 +27,8 @@ __pycache__/
 .Python
 
 # PDF exports
+# 注意：pdfs/ 与 *.pdf 的构建产物目前【已入库并被 Git 跟踪】，
+# 上述规则对已跟踪文件不生效，仅用于忽略以后新增的同名文件。
+# 若将来改为外部托管，需要 git rm --cached 后才能真正生效。
 pdfs/
 *.pdf
