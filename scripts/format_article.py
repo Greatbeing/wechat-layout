@@ -19,6 +19,16 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from styles.style_configs import STYLE_CONFIGS, get_style_config
 
+# Windows 控制台默认编码常为 GBK/cp936，直接 print 中文或 emoji 会乱码甚至抛
+# UnicodeEncodeError。无论本模块是被 import 还是作为 CLI 直接运行，都尝试切换
+# 为 UTF-8，失败（如 stdout 被重定向到不支持 reconfigure 的流）则静默忽略。
+if getattr(sys.stdout, "encoding", "") and sys.stdout.encoding.lower() != "utf-8":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError):
+        pass
+
 
 def get_divider(style_name, divider_style):
     """生成不同风格的分割线"""
@@ -159,7 +169,11 @@ def parse_markdown(markdown_text):
         # 普通段落处理
         else:
             para_lines = [line]
-            while i + 1 < len(lines) and lines[i + 1].strip() and not lines[i + 1].startswith(('#', '- ', '* ', '>', '![', ':::')):
+            while (i + 1 < len(lines) and lines[i + 1].strip()
+                   and not lines[i + 1].startswith(('#', '- ', '* ', '>', '![', ':::'))
+                   and not re.match(r'^\d+\. ', lines[i + 1])
+                   and not re.match(r'^---+$', lines[i + 1].strip())
+                   and not re.match(r'^\*\*\*+$', lines[i + 1].strip())):
                 i += 1
                 para_lines.append(lines[i])
             blocks.append({'type': 'p', 'content': ' '.join(para_lines)})
@@ -199,18 +213,20 @@ def parse_inline_styles(text):
     return text
 
 
-def convert_to_html(blocks, style_name="清新文艺"):
+def convert_to_html(blocks, style_name="清新文艺", style_config=None):
     """
     将Markdown结构转换为HTML
-    
+
     Args:
         blocks: parse_markdown返回的结构化数据
         style_name: 风格名称
-        
+        style_config: 可选，直接传入风格配置字典（跳过全局STYLE_CONFIGS查找），
+                       用于渲染未注册到全局配置的临时/提取风格
+
     Returns:
         str: HTML代码
     """
-    config = get_style_config(style_name)
+    config = style_config if style_config is not None else get_style_config(style_name)
     if not config:
         print(f"警告：未找到风格 '{style_name}'，使用默认风格 '清新文艺'")
         config = get_style_config("清新文艺")
@@ -492,20 +508,19 @@ def format_article(markdown_text, style_name="清新文艺", extracted_config=No
     Returns:
         str: 排版后的HTML代码，可直接粘贴到微信公众号编辑器
     """
-    # 如果有提取的配置，使用提取的配置覆盖
+    blocks = parse_markdown(markdown_text)
+
+    # 如果有提取的配置，直接使用该配置渲染，不写入全局 STYLE_CONFIGS，
+    # 避免污染后续调用可见的全局状态（修复隐藏全局状态问题）
     if extracted_config:
-        # 临时添加自定义配置
         custom_style_name = extracted_config.get("name", "自定义风格")
-        STYLE_CONFIGS[custom_style_name] = extracted_config
-        style_name = custom_style_name
-    
+        return convert_to_html(blocks, custom_style_name, style_config=extracted_config)
+
     if style_name not in STYLE_CONFIGS:
         print(f"警告：未找到风格 '{style_name}'，使用默认风格 '清新文艺'")
         style_name = "清新文艺"
-    
-    blocks = parse_markdown(markdown_text)
-    html = convert_to_html(blocks, style_name)
-    return html
+
+    return convert_to_html(blocks, style_name)
 
 
 def format_file(input_file, output_file, style_name="清新文艺"):
@@ -602,7 +617,7 @@ def show_style_preview(style_name):
 
 if __name__ == "__main__":
     import argparse
-    
+
     parser = argparse.ArgumentParser(description='微信公众号排版工具')
     parser.add_argument('--list', action='store_true', help='列出所有可用风格')
     parser.add_argument('--input', type=str, help='输入的Markdown文件')
@@ -628,7 +643,7 @@ if __name__ == "__main__":
         # 显示帮助信息
         print("""
 ╔════════════════════════════════════════════════════════════╗
-║          微信公众号排版工具 v2.0.0                         ║
+║          微信公众号排版工具 v2.1.0                         ║
 ╠════════════════════════════════════════════════════════════╣
 ║  功能：将Markdown转换为微信公众号可用的HTML                ║
 ║  用法：python format_article.py [选项]                     ║
