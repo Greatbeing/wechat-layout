@@ -40,16 +40,16 @@ def get_divider(style_name, divider_style):
         "classic": '<p style="text-align:center;margin:40px 0 32px 0;"><span style="display:inline-block;color:#c4a77d;font-size:16px;letter-spacing:8px;">❋ ❋ ❋</span></p>',
         
         # 专业虚线（商务）
-        "professional": '<p style="border-top:1px dashed #d0d8e4;margin:32px 0;"></p>',
+        "professional": '<p style="text-align:center;margin:32px 0;border-top:1px dashed #d0d8e4;"><span style="font-size:0;line-height:0;">&#8203;</span></p>',
         
         # 温暖圆点
         "warm": '<p style="text-align:center;margin:36px 0;"><span style="display:inline-block;color:#e8c4b0;font-size:14px;letter-spacing:6px;">· · ·</span></p>',
         
         # 锐利直线
-        "sharp": '<p style="border-top:2px solid #1a1a1a;margin:32px 0;"></p>',
+        "sharp": '<p style="text-align:center;margin:32px 0;border-top:2px solid #1a1a1a;"><span style="font-size:0;line-height:0;">&#8203;</span></p>',
         
         # 简洁细线
-        "minimal": '<p style="border-top:1px solid #d0d0d0;margin:32px 0;"></p>',
+        "minimal": '<p style="text-align:center;margin:32px 0;border-top:1px solid #d0d0d0;"><span style="font-size:0;line-height:0;">&#8203;</span></p>',
         
         # 科技风
         "tech": '<p style="text-align:center;margin:32px 0;"><span style="display:inline-block;color:#00d4ff;font-size:12px;letter-spacing:4px;">━━ ◆ ━━</span></p>',
