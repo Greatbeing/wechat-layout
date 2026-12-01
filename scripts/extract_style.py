@@ -20,12 +20,22 @@ import sys
 import json
 import hashlib
 from datetime import datetime
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Tuple
 
 # 添加项目根目录到路径
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from styles.style_configs import STYLE_CONFIGS, add_style
+
+# Windows 控制台默认编码常为 GBK/cp936，直接 print 中文或 emoji 会乱码甚至抛
+# UnicodeEncodeError。无论本模块是被 import 还是作为 CLI 直接运行，都尝试切换
+# 为 UTF-8，失败（如 stdout 被重定向到不支持 reconfigure 的流）则静默忽略。
+if getattr(sys.stdout, "encoding", "") and sys.stdout.encoding.lower() != "utf-8":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError):
+        pass
 
 
 # ========== 颜色提取工具 ==========
@@ -516,31 +526,27 @@ def extract_style_from_url(url: str) -> Dict:
         dict: 风格配置（包含HTML模板）
     """
     try:
-        from scripts.extract_style import fetch_wechat_article
-        
-        # 获取文章内容
+        # 获取文章内容（fetch_wechat_article 定义于本模块，直接调用）
         html_content, title = fetch_wechat_article(url)
-        
+
         if not html_content:
             print(f"警告：无法获取文章内容，使用默认配置")
             return generate_default_config(url)
-        
+
         # 生成配置
         config = generate_style_config(html_content, url, title)
-        
+
         # 生成HTML模板
         config["html_template"] = generate_html_template(config)
-        
+
         return config
-        
-    except ImportError:
-        # 如果无法获取，使用手动输入模式
-        print("提示：无法自动获取文章内容，请提供文章的HTML代码或手动描述风格")
-        return {
-            "name": "待定义风格",
-            "manual_input_required": True,
-            "instructions": "请提供文章的HTML代码或详细描述颜色、字体等风格特征"
-        }
+
+    except Exception as e:
+        # 任何提取/解析异常都回退到默认配置，而不是返回一个缺字段的字典
+        # （历史实现在此处 except ImportError 返回的 dict 缺少 format_article
+        #  所需的全部配置键，一旦被下游直接拿去渲染会在取键时报错）
+        print(f"警告：风格提取过程出错（{e}），使用默认配置")
+        return generate_default_config(url)
 
 
 def extract_style_from_html(html_content: str, name: str = None) -> Dict:
@@ -659,8 +665,12 @@ TEMPLATE_LIBRARY_PATH = os.path.join(
 def load_style_library() -> Dict:
     """加载已保存的风格库"""
     if os.path.exists(TEMPLATE_LIBRARY_PATH):
-        with open(TEMPLATE_LIBRARY_PATH, 'r', encoding='utf-8') as f:
-            return json.load(f)
+        try:
+            with open(TEMPLATE_LIBRARY_PATH, 'r', encoding='utf-8') as f:
+                return json.load(f)
+        except (json.JSONDecodeError, OSError) as e:
+            print(f"警告：风格库文件损坏或无法读取，已忽略 '{TEMPLATE_LIBRARY_PATH}'：{e}")
+            return {}
     return {}
 
 
@@ -746,7 +756,7 @@ def list_extracted_styles():
 
 if __name__ == "__main__":
     import argparse
-    
+
     parser = argparse.ArgumentParser(description='微信公众号风格提取工具')
     parser.add_argument('--url', type=str, help='微信公众号文章URL')
     parser.add_argument('--html', type=str, help='HTML文件路径')
@@ -776,16 +786,23 @@ if __name__ == "__main__":
             name = args.name or config.get('name', '提取风格')
             add_style_to_library(name, config)
     elif args.html:
-        with open(args.html, 'r', encoding='utf-8') as f:
-            html_content = f.read()
-        
-        config = extract_style_from_html(html_content, args.name)
-        print("风格提取完成！")
-        print(json.dumps(config, ensure_ascii=False, indent=2))
+        if not os.path.exists(args.html):
+            print(f"错误：HTML文件不存在 '{args.html}'")
+        else:
+            with open(args.html, 'r', encoding='utf-8') as f:
+                html_content = f.read()
+
+            config = extract_style_from_html(html_content, args.name)
+            print("风格提取完成！")
+            print(json.dumps(config, ensure_ascii=False, indent=2))
+
+            if args.save:
+                name = args.name or config.get('name', '提取风格')
+                add_style_to_library(name, config)
     else:
         print("""
 ╔════════════════════════════════════════════════════════════╗
-║          微信公众号风格提取工具 v1.0.0                       ║
+║          微信公众号风格提取工具 v2.1.0                       ║
 ╠════════════════════════════════════════════════════════════╣
 ║  功能：从微信公众号文章提取排版风格                         ║
 ║  用法：python extract_style.py [选项]                       ║
