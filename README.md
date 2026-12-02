@@ -1,97 +1,196 @@
-# wechat-layout
+<h1 align="center">wechat-layout</h1>
 
-> 微信公众号图文排版 — AI Agent Skill
+<p align="center"><strong>微信公众号图文排版 · AI Agent Skill</strong></p>
 
-[🎨 在线预览](https://greatbeing.github.io/wechat-layout/) · [English](#english) | [中文](#中文)
+<p align="center">把 Markdown 或文稿变成一份 HTML —— 在浏览器里打开、全选、复制，粘进公众号编辑器，样式原样保留。</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1a1a2e.svg" alt="MIT"></a>
+  <img src="https://img.shields.io/badge/styles-11-b8272d.svg" alt="11 styles">
+  <img src="https://img.shields.io/badge/dependencies-0-2e7d32.svg" alt="zero deps">
+  <a href="https://greatbeing.github.io/wechat-layout/"><img src="https://img.shields.io/badge/在线预览-greatbeing.github.io-c4a35a.svg" alt="online preview"></a>
+</p>
+
+<p align="center">
+  <a href="https://greatbeing.github.io/wechat-layout/">在线预览</a> ·
+  <a href="#11-套风格">11 套风格</a> ·
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#为什么这些样式能活下来">技术规则</a> ·
+  <a href="#english">English</a>
+</p>
 
 ---
 
-## 中文
+## 11 套风格
 
-### 一句话
+每张图都是真实 HTML 渲染结果，不是设计稿。
 
-把 Markdown/文稿变成**可直接复制粘贴进微信公众号编辑器**的内联样式 HTML。浏览器打开 → 全选复制 → 粘进编辑器，样式原样保留。
+<table>
+<tr>
+<td align="center" width="33%"><img src="docs/previews/01-business-minimal.png" width="240"><br><b>极简商务</b><br><sub>企业号 · 职场 · 行业分析</sub></td>
+<td align="center" width="33%"><img src="docs/previews/02-fresh-literary.png" width="240"><br><b>清新文艺</b><br><sub>生活方式 · 读书 · 慢节奏</sub></td>
+<td align="center" width="33%"><img src="docs/previews/03-vibrant-creative.png" width="240"><br><b>活力创意</b><br><sub>年轻品牌 · 活动推广</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/previews/04-premium-luxury.png" width="240"><br><b>高端质感</b><br><sub>奢侈品 · 精品内容</sub></td>
+<td align="center"><img src="docs/previews/05-vintage-elegant.png" width="240"><br><b>复古优雅</b><br><sub>文化历史 · 怀旧主题</sub></td>
+<td align="center"><img src="docs/previews/06-tech-future.png" width="240"><br><b>科技未来</b><br><sub>科技 · AI · 互联网</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/previews/07-warm-healing.png" width="240"><br><b>温柔治愈</b><br><sub>情感心理 · 生活感悟</sub></td>
+<td align="center"><img src="docs/previews/08-magazine-editorial.png" width="240"><br><b>杂志编辑</b><br><sub>时尚美妆 · 高对比</sub></td>
+<td align="center"><img src="docs/previews/09-nature-eco.png" width="240"><br><b>自然生态</b><br><sub>环保户外 · 健康生活</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/previews/10-sweet-girly.png" width="240"><br><b>甜美少女</b><br><sub>美妆穿搭 · 少女心</sub></td>
+<td align="center"><img src="docs/previews/11-premium-knowledge.png" width="240"><br><b>高端知识</b><br><sub>知识付费 · 人物图谱</sub></td>
+<td align="center"><br><br><b>自定义风格</b><br><sub>改 <code>styles/style_configs.py</code><br>加一套色板即可</sub></td>
+</tr>
+</table>
 
-### 快速开始（30秒）
+现成片段（标题 / 引用 / 列表 / 卡片 / 分割线 / 表格 / 代码块 / 页脚）在 `skill/references/components.md`，完整色板参数在 `skill/references/styles.md`。
 
-**1. 安装 skill**
+---
+
+## 快速开始
+
+### 1. 装成 Agent Skill（推荐）
 
 ```bash
 git clone https://github.com/Greatbeing/wechat-layout.git
 cp -r wechat-layout/skill ~/.dsh/skills/wechat-layout   # 或 ~/.claude/skills/
 ```
 
-**2. 对 Agent 说话**
+对 Agent 说：
 
-> 「把这篇排成公众号格式，用政务简报风格」
+> 把这篇排成公众号格式
 
-或调用 `/wechat-layout`。Agent 会按内容选风格、写 HTML、跑校验器，然后告诉你怎么粘贴。
+或直接 `/wechat-layout`。Agent 会按内容选风格、写 HTML、跑校验器，然后告诉你怎么粘贴。
 
-**3. 粘进编辑器**
+### 2. 粘进公众号
 
-浏览器打开生成的 `.html` → `Ctrl+A` → `Ctrl+C` → 公众号编辑器 `Ctrl+V`。
+浏览器打开生成的 `.html` → `Ctrl + A` 全选 → `Ctrl + C` → 公众号编辑器 `Ctrl + V`。
+
+> **图片**：编辑器只认自己的图床。粘贴后在编辑器里重新插入一次图片即可，位置和圆角都会保留。
+> **链接**：正文里的站外 `<a>` 在微信内无法点击，校验器会提示改成脚注文本或「阅读原文」。
 
 ---
 
-### 核心能力
+## 为什么不是又一个排版工具
 
-| 能力 | 说明 |
+微信公众号编辑器对 HTML 做四道清洗，每道都会删东西：
+
+| 关卡 | 时机 | 会删什么 |
+|:---:|---|---|
+| ① | 粘贴进编辑器 | 改写标签结构、删部分属性 |
+| ② | 保存（含预览） | 按固定规则过滤 CSS：`position`、`filter`、`<style>`、外链图片全删 |
+| ③ | 读者打开页面 | 清 `class`，深色模式改写颜色 |
+| ④ | 手机渲染 | iOS / Android / HarmonyOS 支持度不一 |
+
+市面上的排版器大多按第 ① 关写规则，第 ② 关一过就散架。**本项目的规则按最严的一关写**，来源是微信官方《公众平台编辑器插件开发规范》（2026-08-26 修订）。
+
+两种用法：
+
+- **Agent Skill** —— LLM 直接按规则和组件写 HTML，写完跑校验器。适合单篇定制、风格混搭、表格/卡片/时间轴等复杂结构。
+- **Python 渲染器** —— 批量把 Markdown 套进预设模板，CLI 一行出结果。适合风格固定、内容是标准 Markdown 的场景。
+
+两者共用同一份色板与同一套兼容规则。
+
+---
+
+## 零依赖校验器
+
+写完的 HTML 跑一遍，**FAIL 清零**才去粘贴：
+
+```bash
+python skill/scripts/validate.py my-article.html
+```
+
+```
+== my-article.html
+   FAIL F04 ×1   行 12
+        禁止 position（服务器整条删除，top/left/z-index 随之失效）
+        例: position: absolute
+   WARN W05 ×2   行 30
+        图片 src 非微信图床（粘贴后需在编辑器内重新插入）
+汇总：FAIL=1 WARN=2
+```
+
+14 条 FAIL + 11 条 WARN 规则，退出码 `0/1/2` 可直接接 CI。规则清单：`python skill/scripts/validate.py --rules`。
+
+---
+
+## 为什么这些样式能活下来
+
+| 常见误解 | 实际情况 |
 |---|---|
-| **12 套预设风格** | 政务简报、极简商务、清新文艺、活力创意、高端质感、复古优雅、科技未来、温柔治愈、杂志编辑、自然生态、甜美少女、高端知识 |
-| **微信官方规范白名单** | 对齐《公众平台编辑器插件开发规范》（2026-08）：`position`/`filter`/`id`/事件属性会被服务器删掉，本项目模板全部避开 |
-| **零依赖校验器** | `skill/scripts/validate.py`，FAIL 清零才算完成，WARN 逐条核对 |
-| **自适应画布** | 设计宽度 677px，容器 `max-width:100%`，手机/PC 都正常 |
+| "微信不支持 flex/grid" | 服务器端**已保留**。本项目默认不用，是为了兼容老版本机型，不是因为会被删。 |
+| "`transform` 会被过滤" | 保留，但别拿它承载关键排版。 |
+| "间距随便写" | `calc(100% - 10px)` 带空格的 `-` 会被**整条删除**；写成 `calc(100%-10px)` 才活着。 |
+| "`url()` 引背景图就行" | 只认四个域名（`mmbiz.qpic.cn` / `mmecoa.qpic.cn` / `wx.qlogo.cn` / `res.wx.qq.com`），其他**整个元素被删**。 |
 
-### 效果预览
-
-![手机端渲染示例：政务简报风格](skill/assets/preview-mobile.png)
-
-> 这是「政务简报」风格在手机端的渲染效果：红色左竖线小节、三栏数据卡、方块列表、时间轴，全部用微信白名单标签 + 内联样式实现。
-
-### 两种用法
-
-1. **Agent Skill（推荐）**：LLM 直接按 `skill/references/` 的规则和组件写 HTML，写完用 `skill/scripts/validate.py` 把关。适合单篇定制、风格混搭、含表格/卡片的复杂结构。
-2. **Python 渲染器**：批量把 Markdown 套进 11 套预设模板，CLI 一行出结果。适合风格固定、内容是标准 Markdown 的场景。它的解析能力有限（不支持表格、删除线、缩进代码块），输出同样应过一遍校验器。
-
-两者共用 `styles/style_configs.py` 的色板。
+完整白名单与社区实测结论见 `skill/references/wechat-rules.md`。
 
 ---
 
-### 安装
+## 两种用法进阶
+
+### 只装渲染器
+
+```python
+from scripts.format_article import format_article, list_styles
+
+html = format_article(markdown_text, "清新文艺")
+list_styles()
+```
+
+```bash
+python scripts/format_article.py --list
+python scripts/format_article.py --input article.md --output article.html --style 高端知识
+```
+
+> 渲染器的 Markdown 解析有限：不支持表格、删除线、缩进代码块。需要这些时用 Skill 方式，让 LLM 直接写 HTML。
+
+### 提取别人的排版风格
+
+```bash
+python scripts/extract_style.py --url "https://mp.weixin.qq.com/s/xxxxx" --save
+```
+
+### 其他平台（导入 Prompt）
 
 | 平台 | 导入方式 |
-|---|---|
-| **Agent Skill（DSH/Claude Code 等）** | `cp -r wechat-layout/skill ~/.dsh/skills/wechat-layout`，装好后说「把这篇排成公众号格式」或调用 `/wechat-layout` |
-| **Coze** | 创建 Plugin，将 `skill/SKILL.md` + `skill/references/*.md` 填入 Prompt |
-| **GPTs** | 将 `skill/SKILL.md` 粘贴到 Instructions，references 作为知识文件上传 |
-| **Dify** | 创建工具，将 `skill/SKILL.md` 作为 Prompt 模板 |
-| **Python 只用渲染器** | `git clone ... && cd wechat-layout && python scripts/format_article.py --list` |
+|------|---------|
+| **Coze** | 创建 Plugin，把 `skill/SKILL.md` + `skill/references/*.md` 填入 Prompt |
+| **GPTs** | `skill/SKILL.md` 粘贴到 Instructions，references 作为知识文件上传 |
+| **Dify** | 创建工具，`skill/SKILL.md` 作为 Prompt 模板 |
 
-### 风格速查
+---
 
-| 风格 | 适用场景 |
-|---|---|
-| 政务简报 | 体制内公文、工作动态、通知解读 |
-| 极简商务 | 企业号、职场、行业分析 |
-| 清新文艺 | 生活方式、读书、慢节奏 |
-| 活力创意 | 年轻品牌、活动推广、娱乐 |
-| 高端质感 | 奢侈品、精品内容 |
-| 复古优雅 | 文化历史、怀旧主题 |
-| 科技未来 | 科技、AI、互联网（深色主题） |
-| 温柔治愈 | 情感心理、生活感悟 |
-| 杂志编辑 | 时尚美妆、高对比排版 |
-| 自然生态 | 环保户外、健康生活 |
-| 甜美少女 | 美妆穿搭、少女心 |
-| 高端知识 | 知识付费、人物图谱、深度内容 |
+## 项目结构
 
-### 技术规范（精简）
+```
+wechat-layout/
+├── skill/                    # Agent Skill（可整目录安装）
+│   ├── SKILL.md              # 入口：流程 + 风格速选 + 硬规则
+│   ├── references/
+│   │   ├── wechat-rules.md   # 微信白名单/黑名单（权威依据）
+│   │   ├── styles.md         # 11 套风格色板与字号
+│   │   ├── components.md     # 8 类组件现成片段
+│   │   └── validate.md       # 校验器用法 + 每条规则怎么修
+│   ├── scripts/validate.py   # 零依赖校验器
+│   └── assets/sample.html    # 可直接粘贴的样例
+├── docs/previews/            # 风格预览（生成器 + PNG）
+├── scripts/                  # Python 渲染器（Markdown → HTML）
+├── styles/style_configs.py   # 色板（渲染器与 skill 共用）
+├── examples/                 # 组件库
+├── index.html                # 在线预览页
+└── templates/                # HTML 模板
+```
 
-- 只用内联 `style`，不依赖 `class`/`id`，不写 `position`/`filter`
-- 正文图片外链会被微信过滤：粘贴后需在编辑器内重新插入图片
-- 正文 `<a>` 外链在微信内不可点击：改成脚注文本，或用「阅读原文」
-- 详细白名单与黑名单：`skill/references/wechat-rules.md`
+---
 
-### 许可证
+## 许可证
 
 [MIT License](LICENSE)
 
@@ -99,84 +198,95 @@ cp -r wechat-layout/skill ~/.dsh/skills/wechat-layout   # 或 ~/.claude/skills/
 
 ## English
 
-### One line
+**Turn Markdown or drafts into HTML you can paste straight into the WeChat Official Account editor.** Open the file in a browser, select all, copy, paste — styles survive.
 
-Turn Markdown/drafts into inline-CSS HTML you can **copy-paste directly into the WeChat Official Account editor**. Open in browser → `Ctrl+A` → `Ctrl+C` → paste into the editor, styles preserved.
+The WeChat editor runs four sanitizers (paste, save, reader's page, phone). Most layout tools target the first one and break at the second. **This project writes its rules against the strictest one**, based on WeChat's official *Editor Plugin Development Specification* (rev. 2026-08-26).
 
-### Quick start (30 seconds)
+### 11 styles
 
-**1. Install the skill**
+Every image below is a real HTML render, not a mockup.
+
+| | | |
+|:---:|:---:|:---:|
+| <img src="docs/previews/01-business-minimal.png" width="240"><br>**Business Minimal** | <img src="docs/previews/02-fresh-literary.png" width="240"><br>**Fresh Literary** | <img src="docs/previews/03-vibrant-creative.png" width="240"><br>**Vibrant Creative** |
+| <img src="docs/previews/04-premium-luxury.png" width="240"><br>**Premium Luxury** | <img src="docs/previews/05-vintage-elegant.png" width="240"><br>**Vintage Elegant** | <img src="docs/previews/06-tech-future.png" width="240"><br>**Tech Future** |
+| <img src="docs/previews/07-warm-healing.png" width="240"><br>**Warm Healing** | <img src="docs/previews/08-magazine-editorial.png" width="240"><br>**Magazine Editorial** | <img src="docs/previews/09-nature-eco.png" width="240"><br>**Nature Eco** |
+| <img src="docs/previews/10-sweet-girly.png" width="240"><br>**Sweet Girly** | <img src="docs/previews/11-premium-knowledge.png" width="240"><br>**Premium Knowledge** | Custom styles: edit `styles/style_configs.py` |
+
+### Quick start
+
+**1. Install as an Agent Skill (recommended)**
 
 ```bash
 git clone https://github.com/Greatbeing/wechat-layout.git
 cp -r wechat-layout/skill ~/.dsh/skills/wechat-layout   # or ~/.claude/skills/
 ```
 
-**2. Tell your agent**
+Then tell your agent:
 
-> "Format this for WeChat, use the 政务简报 (government brief) style"
+> Format this for WeChat
 
-or invoke `/wechat-layout`. The agent picks a style, writes the HTML, runs the validator, and tells you how to paste.
+or invoke `/wechat-layout`. It picks a style, writes the HTML, runs the validator, and reports how to paste.
 
-**3. Paste into the editor**
+**2. Paste into the WeChat editor**
 
-Open the `.html` in browser → `Ctrl+A` → `Ctrl+C` → WeChat editor `Ctrl+V`.
+Open the generated `.html` in a browser → `Ctrl/Cmd + A` → `Ctrl/Cmd + C` → paste in the editor.
 
----
+> **Images**: the editor only accepts its own image host. Re-insert images inside the editor after pasting — position and rounded corners are preserved.
+> **Links**: external `<a>` tags are not clickable in WeChat. The validator flags them for footnote text or "Read Original".
 
-### Core capabilities
+### Zero-dependency validator
 
-| Capability | Description |
+```bash
+python skill/scripts/validate.py my-article.html
+```
+
+14 FAIL rules (things WeChat strips) and 11 WARN rules (traps worth knowing), exit codes `0/1/2` for CI. List rules with `--rules`.
+
+### What people get wrong
+
+| Myth | Reality |
 |---|---|
-| **12 preset styles** | 政务简报, Minimalist Business, Fresh Literary, Vibrant Creative, Premium Luxury, Vintage Elegant, Tech Future, Warm Healing, Magazine Editorial, Nature Eco, Sweet Girly, Premium Knowledge |
-| **WeChat official spec allowlist** | Tracks *Editor Plugin Development Spec* (2026-08): `position`/`filter`/`id`/event attributes are stripped server-side; our templates avoid them all |
-| **Zero-dependency validator** | `skill/scripts/validate.py` — clear all FAILs before pasting, review each WARN |
-| **Adaptive canvas** | 677px design width, `max-width:100%` containers, works on phone and PC |
+| "WeChat doesn't support flex/grid" | It does now — the server keeps them. We avoid them for older handset support, not because they're stripped. |
+| "`transform` is filtered" | Preserved, but keep layout-critical structure off it. |
+| "Spacing is a matter of taste" | `calc(100% - 10px)` — a spaced `-` — has the whole declaration deleted. `calc(100%-10px)` survives. |
+| "`url()` works for background images" | Only four hosts are accepted; anything else drops the entire element. |
 
-### Preview
+Full allowlist in `skill/references/wechat-rules.md`.
 
-![Mobile rendering: 政务简报 (government brief) style](skill/assets/preview-mobile.png)
+### Python renderer
 
-### Two ways to use
+```python
+from scripts.format_article import format_article, list_styles
 
-1. **Agent Skill (recommended)**: LLM writes HTML per `skill/references/` rules and components, then validates with `skill/scripts/validate.py`. Best for per-article customization, mixed styles, tables/cards.
-2. **Python renderer**: Batch-applies Markdown to 11 preset templates via CLI. Best for fixed-style, standard Markdown content. Parsing is limited (no tables, strikethrough, indented code blocks); validate output too.
+html = format_article(markdown_text, "清新文艺")
+list_styles()
+```
 
-Both share the color palette in `styles/style_configs.py`.
+```bash
+python scripts/format_article.py --list
+python scripts/format_article.py --input article.md --output article.html --style 高端知识
+```
 
-### Installation
+> The renderer's Markdown parser is limited: no tables, strikethrough, or indented code blocks. Use the Skill path when you need those.
 
-| Platform | How to import |
-|---|---|
-| **Agent Skill (DSH / Claude Code etc.)** | `cp -r wechat-layout/skill ~/.dsh/skills/wechat-layout`, then say "format this for WeChat" or invoke `/wechat-layout` |
-| **Coze** | Create a Plugin, paste `skill/SKILL.md` + `skill/references/*.md` into the Prompt |
-| **GPTs** | Paste `skill/SKILL.md` into Instructions, upload references as knowledge files |
-| **Dify** | Create a Tool, use `skill/SKILL.md` as the Prompt template |
-| **Python renderer only** | `git clone ... && cd wechat-layout && python scripts/format_article.py --list` |
+### Extract a style from an existing article
 
-### Style quick reference
+```bash
+python scripts/extract_style.py --url "https://mp.weixin.qq.com/s/xxxxx" --save
+```
 
-| Style | Best for |
-|---|---|
-| 政务简报 | Government briefs, work dynamics, notice interpretation |
-| Minimalist Business | Corporate, workplace, industry analysis |
-| Fresh Literary | Lifestyle, reading, slow living |
-| Vibrant Creative | Youth brands, event promotion, entertainment |
-| Premium Luxury | Luxury brands, premium content |
-| Vintage Elegant | Culture, history, nostalgia |
-| Tech Future | Tech, AI, internet (dark theme) |
-| Warm Healing | Emotional, psychology, wellness |
-| Magazine Editorial | Fashion, beauty, high-contrast layout |
-| Nature Eco | Environmental, outdoor, health |
-| Sweet Girly | Beauty, fashion, girly content |
-| Premium Knowledge | Knowledge payment, person profiles, deep content |
+### Project layout
 
-### Tech specs (condensed)
-
-- Inline `style` only, no `class`/`id` dependency, no `position`/`filter`
-- External image URLs are stripped by WeChat: re-insert images inside the editor after pasting
-- Normal `<a>` links are not clickable inside WeChat: use footnote text or "Read Original"
-- Full allowlist/blocklist: `skill/references/wechat-rules.md`
+```
+skill/          installable Agent Skill (SKILL.md + references/ + scripts/)
+docs/previews/  style gallery (generator + rendered PNGs)
+scripts/        Python renderer
+styles/         shared palette
+examples/       component library
+index.html      online preview
+templates/      HTML templates
+```
 
 ### License
 

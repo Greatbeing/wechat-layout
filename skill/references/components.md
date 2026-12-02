@@ -36,7 +36,7 @@
 <p style="font-size:15px;color:TEXT;line-height:2.0;margin:0 0 20px 0;letter-spacing:0.3px;text-indent:0;text-align:justify;">正文内容</p>
 ```
 
-首行缩进版（高端知识/政务简报）：`text-indent:2em`。
+首行缩进版（高端知识）：`text-indent:2em`。
 
 ## §1 标题
 
@@ -118,7 +118,7 @@
 </ul>
 ```
 
-中文序号（政务简报）：直接写进正文段落「一、……」「二、……」，不用 `<ol>`。
+中文序号：直接写进正文段落「一、……」「二、……」，不用 `<ol>`。
 
 ## §4 卡片
 
