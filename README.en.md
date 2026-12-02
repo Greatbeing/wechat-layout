@@ -17,26 +17,26 @@
 
 ## 11 styles
 
-<table>
+<table align="center" width="100%">
 <tr>
-<td align="center" width="33%"><h3>💼</h3><b>Business Minimal</b><br><sub>Corporate · Workplace · Analysis</sub></td>
-<td align="center" width="33%"><h3>🌿</h3><b>Fresh Literary</b><br><sub>Lifestyle · Reading · Slow living</sub></td>
-<td align="center" width="33%"><h3>🚀</h3><b>Vibrant Creative</b><br><sub>Youth brands · Event promotion</sub></td>
+<td align="center" width="33%"><h2>💼 Business Minimal</h2><sub>Corporate · Workplace · Analysis</sub></td>
+<td align="center" width="33%"><h2>🌿 Fresh Literary</h2><sub>Lifestyle · Reading · Slow living</sub></td>
+<td align="center" width="33%"><h2>🚀 Vibrant Creative</h2><sub>Youth brands · Event promotion</sub></td>
 </tr>
 <tr>
-<td align="center"><h3>👑</h3><b>Premium Luxury</b><br><sub>Luxury brands · Premium content</sub></td>
-<td align="center"><h3>📜</h3><b>Vintage Elegant</b><br><sub>Culture · History · Nostalgia</sub></td>
-<td align="center"><h3>🔮</h3><b>Tech Future</b><br><sub>Tech · AI · Internet</sub></td>
+<td align="center"><h2>👑 Premium Luxury</h2><sub>Luxury brands · Premium content</sub></td>
+<td align="center"><h2>📜 Vintage Elegant</h2><sub>Culture · History · Nostalgia</sub></td>
+<td align="center"><h2>🔮 Tech Future</h2><sub>Tech · AI · Internet</sub></td>
 </tr>
 <tr>
-<td align="center"><h3>🌸</h3><b>Warm Healing</b><br><sub>Emotional · Psychology · Wellness</sub></td>
-<td align="center"><h3>📰</h3><b>Magazine Editorial</b><br><sub>Fashion · Beauty · High contrast</sub></td>
-<td align="center"><h3>🌍</h3><b>Nature Eco</b><br><sub>Environmental · Outdoor · Health</sub></td>
+<td align="center"><h2>🌸 Warm Healing</h2><sub>Emotional · Psychology · Wellness</sub></td>
+<td align="center"><h2>📰 Magazine Editorial</h2><sub>Fashion · Beauty · High contrast</sub></td>
+<td align="center"><h2>🌍 Nature Eco</h2><sub>Environmental · Outdoor · Health</sub></td>
 </tr>
 <tr>
-<td align="center"><h3>🎀</h3><b>Sweet Girly</b><br><sub>Beauty · Fashion · Girly</sub></td>
-<td align="center"><h3>📚</h3><b>Premium Knowledge</b><br><sub>Knowledge payment · Person profiles</sub></td>
-<td align="center"><h3>➕</h3><b>Custom</b><br><sub>Edit <code>styles/style_configs.py</code></sub></td>
+<td align="center"><h2>🎀 Sweet Girly</h2><sub>Beauty · Fashion · Girly</sub></td>
+<td align="center"><h2>📚 Premium Knowledge</h2><sub>Knowledge payment · Person profiles</sub></td>
+<td align="center"><h2>➕ Custom</h2><sub>Edit <code>styles/style_configs.py</code></sub></td>
 </tr>
 </table>
 

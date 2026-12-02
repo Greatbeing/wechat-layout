@@ -28,26 +28,26 @@ Turn Markdown or drafts into HTML you can paste straight into the WeChat editor.
 
 ## 11 套风格 / 11 Styles
 
-<table>
+<table align="center" width="100%">
 <tr>
-<td align="center" width="33%"><h3>💼</h3><b>极简商务</b><br><sub>Business Minimal</sub></td>
-<td align="center" width="33%"><h3>🌿</h3><b>清新文艺</b><br><sub>Fresh Literary</sub></td>
-<td align="center" width="33%"><h3>🚀</h3><b>活力创意</b><br><sub>Vibrant Creative</sub></td>
+<td align="center" width="33%"><h2>💼 极简商务</h2><sub>Business Minimal</sub></td>
+<td align="center" width="33%"><h2>🌿 清新文艺</h2><sub>Fresh Literary</sub></td>
+<td align="center" width="33%"><h2>🚀 活力创意</h2><sub>Vibrant Creative</sub></td>
 </tr>
 <tr>
-<td align="center"><h3>👑</h3><b>高端质感</b><br><sub>Premium Luxury</sub></td>
-<td align="center"><h3>📜</h3><b>复古优雅</b><br><sub>Vintage Elegant</sub></td>
-<td align="center"><h3>🔮</h3><b>科技未来</b><br><sub>Tech Future</sub></td>
+<td align="center"><h2>👑 高端质感</h2><sub>Premium Luxury</sub></td>
+<td align="center"><h2>📜 复古优雅</h2><sub>Vintage Elegant</sub></td>
+<td align="center"><h2>🔮 科技未来</h2><sub>Tech Future</sub></td>
 </tr>
 <tr>
-<td align="center"><h3>🌸</h3><b>温柔治愈</b><br><sub>Warm Healing</sub></td>
-<td align="center"><h3>📰</h3><b>杂志编辑</b><br><sub>Magazine Editorial</sub></td>
-<td align="center"><h3>🌍</h3><b>自然生态</b><br><sub>Nature Eco</sub></td>
+<td align="center"><h2>🌸 温柔治愈</h2><sub>Warm Healing</sub></td>
+<td align="center"><h2>📰 杂志编辑</h2><sub>Magazine Editorial</sub></td>
+<td align="center"><h2>🌍 自然生态</h2><sub>Nature Eco</sub></td>
 </tr>
 <tr>
-<td align="center"><h3>🎀</h3><b>甜美少女</b><br><sub>Sweet Girly</sub></td>
-<td align="center"><h3>📚</h3><b>高端知识</b><br><sub>Premium Knowledge</sub></td>
-<td align="center"><h3>➕</h3><b>自定义</b><br><sub>Custom</sub></td>
+<td align="center"><h2>🎀 甜美少女</h2><sub>Sweet Girly</sub></td>
+<td align="center"><h2>📚 高端知识</h2><sub>Premium Knowledge</sub></td>
+<td align="center"><h2>➕ 自定义</h2><sub>Custom</sub></td>
 </tr>
 </table>
 

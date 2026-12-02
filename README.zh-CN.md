@@ -17,26 +17,26 @@
 
 ## 11 套风格
 
-<table>
+<table align="center" width="100%">
 <tr>
-<td align="center" width="33%"><h3>💼</h3><b>极简商务</b><br><sub>企业号 · 职场 · 行业分析</sub></td>
-<td align="center" width="33%"><h3>🌿</h3><b>清新文艺</b><br><sub>生活方式 · 读书 · 慢节奏</sub></td>
-<td align="center" width="33%"><h3>🚀</h3><b>活力创意</b><br><sub>年轻品牌 · 活动推广</sub></td>
+<td align="center" width="33%"><h2>💼 极简商务</h2><sub>企业号 · 职场 · 行业分析</sub></td>
+<td align="center" width="33%"><h2>🌿 清新文艺</h2><sub>生活方式 · 读书 · 慢节奏</sub></td>
+<td align="center" width="33%"><h2>🚀 活力创意</h2><sub>年轻品牌 · 活动推广</sub></td>
 </tr>
 <tr>
-<td align="center"><h3>👑</h3><b>高端质感</b><br><sub>奢侈品 · 精品内容</sub></td>
-<td align="center"><h3>📜</h3><b>复古优雅</b><br><sub>文化历史 · 怀旧主题</sub></td>
-<td align="center"><h3>🔮</h3><b>科技未来</b><br><sub>科技 · AI · 互联网</sub></td>
+<td align="center"><h2>👑 高端质感</h2><sub>奢侈品 · 精品内容</sub></td>
+<td align="center"><h2>📜 复古优雅</h2><sub>文化历史 · 怀旧主题</sub></td>
+<td align="center"><h2>🔮 科技未来</h2><sub>科技 · AI · 互联网</sub></td>
 </tr>
 <tr>
-<td align="center"><h3>🌸</h3><b>温柔治愈</b><br><sub>情感心理 · 生活感悟</sub></td>
-<td align="center"><h3>📰</h3><b>杂志编辑</b><br><sub>时尚美妆 · 高对比</sub></td>
-<td align="center"><h3>🌍</h3><b>自然生态</b><br><sub>环保户外 · 健康生活</sub></td>
+<td align="center"><h2>🌸 温柔治愈</h2><sub>情感心理 · 生活感悟</sub></td>
+<td align="center"><h2>📰 杂志编辑</h2><sub>时尚美妆 · 高对比</sub></td>
+<td align="center"><h2>🌍 自然生态</h2><sub>环保户外 · 健康生活</sub></td>
 </tr>
 <tr>
-<td align="center"><h3>🎀</h3><b>甜美少女</b><br><sub>美妆穿搭 · 少女心</sub></td>
-<td align="center"><h3>📚</h3><b>高端知识</b><br><sub>知识付费 · 人物图谱</sub></td>
-<td align="center"><h3>➕</h3><b>自定义风格</b><br><sub>改 <code>styles/style_configs.py</code> 加一套色板</sub></td>
+<td align="center"><h2>🎀 甜美少女</h2><sub>美妆穿搭 · 少女心</sub></td>
+<td align="center"><h2>📚 高端知识</h2><sub>知识付费 · 人物图谱</sub></td>
+<td align="center"><h2>➕ 自定义风格</h2><sub>改 <code>styles/style_configs.py</code> 加一套色板</sub></td>
 </tr>
 </table>
 
