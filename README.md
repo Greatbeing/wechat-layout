@@ -19,7 +19,8 @@
 - 🎨 **11 种预设风格** — 覆盖商务、文艺、创意、高端、知识等多种场景
 - 🤖 **风格自动提取** — 发送任意微信公众号文章 URL，自动提取排版风格并生成模板
 - 📝 **Markdown 转 HTML** — 输入 Markdown，自动套用风格转微信公众号兼容 HTML
-- ✅ **100% 微信兼容** — 所有输出严格遵守微信 CSS 限制，确保正常显示
+- ✅ **对齐官方规范** — 规则来自微信官方《编辑器插件开发规范》（2026-08），内置校验器把关
+- 🛡 **两种用法** — LLM 直接按 skill 写 HTML（单篇定制），或 Python 渲染器批量套模板
 
 ### 11 种预设风格
 
@@ -80,15 +81,33 @@ python scripts/extract_style.py --url "https://mp.weixin.qq.com/s/xxxxx" --save
 
 ### 安装
 
-将 `skill/SKILL.md` 的内容导入到你的 AI Agent 平台：
+#### 作为 Agent Skill（推荐）
+
+`skill/` 目录就是标准 skill 结构（`SKILL.md` + `references/` + `scripts/`），直接放进任何支持 Agent Skills 的目录即可：
+
+```bash
+# Claude Code / DSH 等：放到用户级 skills 目录
+git clone https://github.com/Greatbeing/wechat-layout.git
+cp -r wechat-layout/skill ~/.dsh/skills/wechat-layout     # 或 ~/.claude/skills/
+```
+
+装好后对 Agent 说「把这篇排成公众号格式」或 `/wechat-layout` 即可触发。Agent 会按内容选风格、写 HTML、跑校验器，然后告诉你怎么粘贴。
+
+#### 只用 Python 渲染器
+
+```bash
+git clone https://github.com/Greatbeing/wechat-layout.git
+cd wechat-layout
+python scripts/format_article.py --list
+```
+
+#### 其他平台（导入 Prompt）
 
 | 平台 | 导入方式 |
 |------|---------|
-| **SOLO** | 放入 `.trae/skills/wechat-layout/SKILL.md` |
-| **Coze** | 创建 Plugin，将 SKILL.md 内容填入 Prompt |
-| **GPTs** | 将 SKILL.md 内容粘贴到 Instructions |
-| **Dify** | 创建工具，将 SKILL.md 作为 Prompt 模板 |
-| **其他** | 将 SKILL.md 作为 System Prompt 的一部分 |
+| **Coze** | 创建 Plugin，将 `skill/SKILL.md` + `skill/references/*.md` 内容填入 Prompt |
+| **GPTs** | 将 `skill/SKILL.md` 内容粘贴到 Instructions，references 作为知识文件上传 |
+| **Dify** | 创建工具，将 `skill/SKILL.md` 作为 Prompt 模板 |
 
 ### 使用
 
@@ -99,10 +118,10 @@ python scripts/extract_style.py --url "https://mp.weixin.qq.com/s/xxxxx" --save
 ### 技术特点
 
 - 所有样式使用**内联 CSS**，兼容微信公众号编辑器
-- 布局采用 `<section>` + `<table>`，确保最大兼容性
-- **100% 微信 CSS 兼容** — 无 flex/grid/position/transform
-- 基于微信编辑器实际兼容性测试（2025-2026）
-- 设计宽度 677px，自动适配移动端
+- 布局采用 `<section>` + `<table>`，跨设备最稳
+- 规则对齐微信官方《公众平台编辑器插件开发规范》（2026-08）：`position`/`filter`/`id`/事件属性会被删，`flex`/`grid`/`transform` 服务器端已保留但本项目的模板不依赖它们
+- 内置零依赖校验器 `skill/scripts/validate.py`，产物写完先过一遍，FAIL 清零再粘贴
+- 设计宽度 677px，容器用 `max-width:100%` 自适应手机
 - **支持添加自定义风格** — 只需修改 `styles/style_configs.py`
 
 ### 许可证
@@ -124,7 +143,8 @@ Compatible with any AI Agent platform that supports Skill/Plugin mechanisms (SOL
 - 🎨 **11 Preset Styles** — Business, literary, creative, premium, knowledge, and more
 - 🤖 **Auto Style Extraction** — Send any WeChat article URL, automatically extract and generate layout template
 - 📝 **Markdown to HTML** — Input Markdown, automatically apply style and convert to WeChat-compatible HTML
-- ✅ **100% WeChat Compatible** — All output strictly follows WeChat CSS restrictions
+- ✅ **Tracks the official spec** — Rules from WeChat's *Editor Plugin Development Spec* (2026-08), enforced by a bundled validator
+- 🛡 **Two ways to use** — LLM writes HTML directly from the skill (per-article), or the Python renderer batch-applies templates
 
 ### 11 Preset Styles
 
@@ -185,23 +205,41 @@ python scripts/extract_style.py --url "https://mp.weixin.qq.com/s/xxxxx" --save
 
 ### Installation
 
-Import `skill/SKILL.md` into your AI Agent platform:
+#### As an Agent Skill (recommended)
+
+`skill/` is a standard skill layout (`SKILL.md` + `references/` + `scripts/`). Drop it into any Agent Skills directory:
+
+```bash
+# Claude Code / DSH etc.: user-level skills directory
+git clone https://github.com/Greatbeing/wechat-layout.git
+cp -r wechat-layout/skill ~/.dsh/skills/wechat-layout     # or ~/.claude/skills/
+```
+
+Then tell your agent "format this for WeChat" or invoke `/wechat-layout`. It picks a style, writes the HTML, runs the validator, and tells you how to paste.
+
+#### Python renderer only
+
+```bash
+git clone https://github.com/Greatbeing/wechat-layout.git
+cd wechat-layout
+python scripts/format_article.py --list
+```
+
+#### Other platforms (prompt import)
 
 | Platform | How to Import |
-|----------|--------------|
-| **SOLO** | Place in `.trae/skills/wechat-layout/SKILL.md` |
-| **Coze** | Create a Plugin, paste SKILL.md content into Prompt |
-| **GPTs** | Paste SKILL.md content into Instructions |
-| **Dify** | Create a Tool, use SKILL.md as Prompt template |
-| **Others** | Use SKILL.md as part of your System Prompt |
+|----------|---------------|
+| **Coze** | Create a Plugin, paste `skill/SKILL.md` + `skill/references/*.md` into the Prompt |
+| **GPTs** | Paste `skill/SKILL.md` into Instructions, upload references as knowledge files |
+| **Dify** | Create a Tool, use `skill/SKILL.md` as the Prompt template |
 
 ### Technical Highlights
 
-- All styles use **inline CSS** for maximum WeChat editor compatibility
-- Layout uses `<section>` + `<table>` for reliable rendering
-- **100% WeChat CSS Compatible** — No flex/grid/position/transform
-- Based on actual WeChat editor compatibility testing (2025-2026)
-- Design width: 677px, auto-adapts to mobile
+- All styles use **inline CSS** for WeChat editor compatibility
+- Layout uses `<section>` + `<table>` for reliable cross-device rendering
+- Rules track WeChat's official *Editor Plugin Development Spec* (2026-08): `position` / `filter` / `id` / `on*` are stripped server-side; `flex` / `grid` / `transform` survive but the templates here don't depend on them
+- Ships a zero-dependency validator `skill/scripts/validate.py` — run it on every output, clear all FAILs before pasting
+- Design width 677px; containers use `max-width:100%` to adapt to phones
 - **Customizable Styles** — Just modify `styles/style_configs.py` to add new styles
 
 ### License

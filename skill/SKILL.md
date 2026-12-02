@@ -1,220 +1,80 @@
-# wechat-layout - 微信公众号AI排版设计器
-
-**版本**: 2.1.0  
-**类型**: 内容创作辅助工具  
-**适用场景**: 微信公众号图文排版、内容创作
-
+---
+name: wechat-layout
+description: 把 Markdown/文稿排成可直接复制粘贴进微信公众号编辑器的内联样式 HTML，内置 12 套风格、微信兼容白名单和零依赖校验器。USE WHEN 用户提到「公众号排版」「公众号文章」「微信推文」「公众号图文」「排成公众号格式」「公众号 HTML」「md 转公众号」「wechat article HTML」，或要求把文章/报告/脚本做成能贴进 mp.weixin.qq.com 编辑器的格式。NOT FOR 小红书/知乎/微博等非微信平台排版，也不是文章写作本身。
+user_invocable: true
+version: "1.0.0"
 ---
 
-## 一、技能简介
+# wechat-layout：公众号排版
 
-专为微信公众号打造的 AI 排版设计器，提供：
-- **11种预设风格** — 覆盖商务、文艺、创意、高端、知识等多种场景
-- **Markdown转换** — 输入Markdown，自动生成可直接粘贴到微信公众号的HTML
-- **风格提取** — 发送任意微信公众号文章，自动提取并生成排版模板
-- **技术兼容** — 所有输出严格遵守微信HTML/CSS限制，确保100%正常显示
+把文稿变成**微信编辑器吃得住**的 HTML。产物是一个 `.html` 文件：浏览器打开 → 全选复制 → 粘进公众号编辑器，样式原样保留。
 
-### 核心能力
+## 核心模型：四道关
 
-✅ **Markdown转换**：输入Markdown，自动套用风格转HTML  
-✅ **风格提取**：发送文章URL，自动提取风格并生成模板  
-✅ **即用模板**：每个风格附带完整的HTML模板，可直接修改使用  
-✅ **模块化扩展**：添加新风格只需增加配置，无需修改核心代码
+HTML 到读者手机要过四道处理，每道都会删东西，规则按**最严的一道**写就对了：
 
----
+1. **编辑器**（粘贴时）改写标签、删属性
+2. **服务器**（保存时）按固定规则过滤 CSS/HTML/SVG
+3. **页面**（读者打开）清 class、深色模式改色
+4. **手机** iOS/Android/鸿蒙渲染差异
 
-## 二、文件结构
+所以：**只用内联 `style`，只用白名单属性，不依赖 id/class/position**。详细白名单与黑名单在 `references/wechat-rules.md`。
 
-```
-wechat-layout/
-├── SKILL.md                        # 技能主文件（本文档）
-├── README.md                       # 项目说明
-├── LICENSE                         # MIT许可证
-├── index.html                      # 风格展示页面
-│
-├── scripts/                        # 核心脚本
-│   ├── format_article.py           # Markdown转HTML脚本
-│   └── extract_style.py           # 从文章提取风格脚本
-│
-├── styles/                         # 风格配置
-│   └── style_configs.py           # 11种风格配置（添加新风格只需修改此文件）
-│
-├── templates/                      # 风格HTML模板
-│   ├── style_01_极简商务.html     # 极简商务模板
-│   ├── style_11_高端知识.html      # 高端知识模板
-│   └── extracted_styles.json       # 提取风格存储
-│
-└── examples/                       # 示例文件
-    ├── 组件库-微信兼容版.html      # 微信兼容组件库
-    └── 公众号排版组件库.html       # 完整组件库（参考用）
-```
+## 流程
 
----
+1. **定风格**：用户没说就按内容选（规则见下表），说清选了哪套、为什么。
+2. **写 HTML**：先取 `references/components.md` §0 的文件骨架，再按 `references/styles.md` 取色板与字号，按 `components.md` 取标题/引用/列表/卡片/分割线的现成写法。每个元素都带完整内联样式——`<p>` 不继承 `<section>` 的样式，正文字号/颜色/行高必须写在每个 `<p>` 上。
+3. **图片**：用户给了本地路径 → 读图，输出 `<img>` 并在交付说明里提示「图片需在编辑器里重新插入，外链会被过滤」；用户没给图 → 留占位注释 `<!-- 图片：xxx -->`，不编造 URL。
+4. **校验**：写完必跑校验器，路径相对本 skill 基目录：`python <skill目录>/scripts/validate.py <文件.html>`。有 FAIL 必修到 0；WARN 逐条看，修不掉的在交付时说明。校验器说明见 `references/validate.md`。
+5. **交付**：告诉用户三件事——风格名、怎么用（浏览器打开→全选→复制→粘贴）、校验结果摘要和任何遗留 WARN。
 
-## 三、快速开始
+完成标准：校验器 FAIL=0，产物在浏览器里打开是一篇完整的文章（不是模板骨架）。
 
-### 3.1 Markdown转HTML
+## 风格速选
 
-```python
-from scripts.format_article import format_article
+| 内容类型 | 风格 |
+|---|---|
+| 政务/机构/报告/分析 | 政务简报、极简商务 |
+| 知识/教程/深度 | 高端知识 |
+| 生活方式/读书/情感 | 清新文艺、温柔治愈 |
+| 科技/AI/互联网 | 科技未来 |
+| 年轻品牌/活动 | 活力创意、甜美少女 |
+| 文化/历史 | 复古优雅 |
+| 时尚/杂志 | 杂志编辑 |
+| 环保/户外/健康 | 自然生态 |
+| 奢侈品/精品 | 高端质感 |
 
-# 基本用法
-html_output = format_article(markdown_text, "清新文艺")
+完整 12 套色板、字号、分割线样式在 `references/styles.md`。
 
-# 列出所有可用风格
-from scripts.format_article import list_styles
-list_styles()
-```
+## 硬规则（每条都是实测会被删/坏的）
 
-### 3.2 风格提取
+- 标签只用 `section p span h1-h6 strong em ul ol li blockquote table br img hr sup sub`；其余（`script style link iframe video audio input form`）连同内容删除
+- `position` 整条删 → `top/left/z-index` 写了无效；`filter` 删；`id` 删；`on*` 删
+- `url()` 只认 `mmbiz.qpic.cn mmecoa.qpic.cn wx.qlogo.cn res.wx.qq.com`，外链图片删元素
+- 正文 `<a>` 外链在微信内**不可点击**（只显示文字）→ 链接改成脚注文本「（链接：xxx，见文末）」或提示用户用「阅读原文」
+- `text-align` 不用 `start/end`；`line-height` 不小于 `font-size`（多行叠字）；`<pre>` 不包正文
+- 固定 `width` 不超过 677px，容器不写 `width`，用 `max-width:100%` 自适应
+- 嵌套：同名标签同样式单子节点链 ≤10 层；`<span>` 内不包块级
 
-```python
-from scripts.extract_style import extract_style_from_url
+更多细节（单位、渐变、深色模式、SVG）见 `references/wechat-rules.md`。
 
-# 从URL提取风格
-config = extract_style_from_url("https://mp.weixin.qq.com/s/xxxxx")
+## 组件库路由
 
-# 保存到模板库
-from scripts.extract_style import add_style_to_library
-add_style_to_library("我的风格", config, "描述")
-```
+| 需要 | 去哪 |
+|---|---|
+| 文件骨架 / 正文段落 | `references/components.md` §0 |
+| 标题（居中/左竖线/装饰线/emoji） | §1 |
+| 引用块 / 金句 | §2 |
+| 列表（圆点/序号/菱形） | §3 |
+| 卡片（信息/人物/数据） | §4 |
+| 分割线 | §5 |
+| 表格 | §6 |
+| 代码块 | §7 |
+| 页脚/引导关注 | §8 |
 
-### 3.3 命令行使用
+## 本仓库的两种用法
 
-```bash
-# 列出所有可用风格
-python scripts/format_article.py --list
+- **Skill（本文档）**：LLM 直接按 `references/` 的规则和组件写 HTML，再用 `scripts/validate.py` 把关。适合单篇定制、风格混搭、含表格/卡片等复杂结构。
+- **Python 渲染器**（`scripts/format_article.py`）：批量把 Markdown 套进 11 套预设模板，CLI 一行出结果。适合风格固定、内容是标准 Markdown、不需要定制的场景。它的解析能力有限（不支持表格、删除线、缩进代码块），输出同样应过一遍 `scripts/validate.py`。
 
-# 转换文件
-python scripts/format_article.py --input article.md --output article.html --style 高端知识
-
-# 提取文章风格
-python scripts/extract_style.py --url "https://mp.weixin.qq.com/s/xxxxx" --save
-```
-
----
-
-## 四、11种预设风格
-
-### 4.1 风格总览
-
-| # | 风格 | 配色 | 适用场景 |
-|---|------|------|---------|
-| 1 | 极简商务 | 深蓝 #1a1a2e + 红 #e94560 | 企业号、职场、分析报告 |
-| 2 | 清新文艺 | 绿色 #2e7d32 + 浅绿 #81c784 | 生活方式、读书分享 |
-| 3 | 活力创意 | 红橙 #ff6b6b + 黄 #feca57 | 年轻品牌、活动推广 |
-| 4 | 高端质感 | 深灰 #2c3e50 + 金 #d4af37 | 奢侈品、高端品牌 |
-| 5 | 复古优雅 | 暖棕 #5d3a1a + 橙棕 #d2691e | 文化历史、怀旧主题 |
-| 6 | 科技未来 | 深紫 #0f0c29 + 青 #00d4ff | 科技、AI、互联网 |
-| 7 | 温柔治愈 | 珊瑚 #e17055 + 暖黄 #fdcb6e | 情感心理、生活感悟 |
-| 8 | 杂志编辑 | 纯黑 #000 + 白 #fff | 时尚美妆、潮流内容 |
-| 9 | 自然生态 | 青绿 #134e5e + 草绿 #8bc34a | 环保户外、健康生活 |
-| 10 | 甜美少女 | 粉红 #ff9a9e + 浅粉 #fecfef | 美妆穿搭、少女心 |
-| 11 | 高端知识 | 金棕 #c4a35a + 米白 #f5f5f0 | 知识付费、人物图谱 |
-
-### 4.2 风格详细说明
-
-#### 风格1: 极简商务 💼
-**适用**：企业号、职场干货、行业分析
-**配色**：深蓝底色 + 红色点缀
-**特色**：数据卡片、时间轴、专业严谨
-
-#### 风格2: 清新文艺 🌿
-**适用**：生活方式、读书分享、慢节奏内容
-**配色**：绿色渐变背景
-**特色**：楷体标题、圆角元素、文艺淡雅
-
-#### 风格3: 活力创意 🚀
-**适用**：年轻品牌、活动推广、娱乐内容
-**配色**：红橙黄渐变色彩
-**特色**：大emoji装饰、活力节奏
-
-#### 风格11: 高端知识 📚
-**适用**：知识付费、人物图谱、深度内容
-**配色**：金棕 #c4a35a + 米白 #f5f5f0
-**特色**：
-- 圆形头像 + 胶囊身份标签
-- 关键词金色高亮
-- 波浪装饰线（◆ ── ◆）
-
----
-
-## 五、风格配置（添加新风格）
-
-所有风格配置集中在 `styles/style_configs.py`，采用统一参数结构：
-
-```python
-STYLE_CONFIGS = {
-    "我的新风格": {
-        "name": "我的新风格",
-        "description": "风格描述",
-        "max_width": "677px",
-        
-        # 排版参数
-        "body_font_size": "15px",
-        "body_color": "#333333",
-        "line_height": "1.8",
-        "paragraph_margin": "0 0 20px 0",
-        
-        # 标题
-        "h1_size": "22px",
-        "h1_color": "#主色调",
-        "h2_size": "18px",
-        "h2_color": "#主色调",
-        
-        # 特色
-        "primary_color": "#主色调",
-        "features": ["quote_block", "divider"],
-    },
-}
-```
-
-### 添加新风格步骤
-
-1. 在 `styles/style_configs.py` 中添加风格配置
-2. 可选：在 `templates/` 创建HTML模板
-3. 风格自动生效
-
----
-
-## 六、技术规范
-
-### 6.1 微信排版核心限制
-
-⚠️ **禁止使用**：
-- `display: flex` / `display: grid`
-- `position: absolute` / `position: fixed`
-- `transform` / `::before` / `::after`
-- JavaScript
-- class选择器（仅内联style）
-
-✅ **安全CSS**：
-```
-文字: font-size, color, font-weight, line-height, letter-spacing
-盒模型: margin, padding, border, border-radius, box-shadow
-背景: background-color（纯色）
-布局: display (block, inline, inline-block)
-```
-
-### 6.2 字号规范
-
-| 元素 | 推荐值 |
-|------|--------|
-| 正文 | 15px |
-| 一级标题 | 22-26px |
-| 二级标题 | 18-20px |
-| 行高 | 1.8-2.2倍 |
-
----
-
-## 七、版本记录
-
-| 版本 | 日期 | 更新内容 |
-|------|------|---------|
-| 2.1.0 | 2026-05 | 新增风格提取功能，模块化重构，微信兼容优化 |
-| 2.0.0 | 2026-05 | 11种预设风格 |
-| 1.0.0 | 2024 | 初始版本，10种风格 |
-
----
-
-*本技能专为微信公众号内容创作者设计，遵循微信平台技术规范。*
+两者共用 `styles/style_configs.py` 的色板。`pdfs/style-NN.html` 是完整预览页而非可粘贴片段，不要直接复制。

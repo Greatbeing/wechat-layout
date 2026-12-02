@@ -1,0 +1,7 @@
+# 仓库统一 LF；Windows 上 checkout 时保持 LF，避免 autocrlf 来回转换产生整文件 diff
+* text=auto eol=lf
+
+# 二进制资产不做行尾转换
+*.png binary
+*.jpg binary
+*.pdf binary

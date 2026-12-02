@@ -146,7 +146,7 @@ def parse_markdown(markdown_text):
         elif re.match(r'^---+$', line.strip()) or re.match(r'^\*\*\*+$', line.strip()):
             blocks.append({'type': 'divider'})
         
-        # 特殊组件：人物卡片
+        # 特殊组件：人物卡片（块内允许原始 HTML，是有意设计的能力）
         elif line.startswith(':::person'):
             card_content = []
             i += 1
@@ -154,8 +154,9 @@ def parse_markdown(markdown_text):
                 card_content.append(lines[i])
                 i += 1
             blocks.append({'type': 'person_card', 'content': '\n'.join(card_content)})
+            i += 1  # 跳过结束标记 ':::'，否则它会泄漏成正文段落
             continue
-        
+
         # 特殊组件：关键词高亮
         elif line.startswith(':::highlight'):
             highlight_content = []
@@ -164,6 +165,7 @@ def parse_markdown(markdown_text):
                 highlight_content.append(lines[i])
                 i += 1
             blocks.append({'type': 'highlight', 'content': '\n'.join(highlight_content)})
+            i += 1  # 跳过结束标记
             continue
         
         # 普通段落处理
@@ -186,31 +188,48 @@ def parse_markdown(markdown_text):
 def parse_inline_styles(text):
     """
     解析行内样式：加粗、斜体、链接、关键词高亮等
-    
+
+    安全：先转义 HTML 特殊字符，用户文稿里的 <script> 等标签不会被原样注入产物。
+    （:::person 块内的 HTML 走 person_card 分支原样输出，不受此影响。）
+
     Args:
         text: 原始文本
-        
+
     Returns:
         str: 处理后的HTML片段
     """
+    # 转义 HTML，防止文稿中的标签被注入到公众号页面
+    text = text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
     # 关键词高亮 [[关键词]]
     text = re.sub(r'\[\[(.+?)\]\]', r'<span style="background:#fff3cd;padding:2px 6px;border-radius:4px;color:#c4a35a;font-weight:bold;">\1</span>', text)
-    
+
     # 加粗 **text** 或 __text__
     text = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', text)
     text = re.sub(r'__(.+?)__', r'<strong>\1</strong>', text)
-    
+
     # 斜体 *text* 或 _text_
-    text = re.sub(r'\*(.+?)\*', r'<em>\1</em>', text)
-    text = re.sub(r'_(.+?)_', r'<em>\1</em>', text)
-    
+    # 两侧不能紧邻字母/数字/下划线（CommonMark 的 left/right-flanking 规则），
+    # 否则 a_b_c、2*3*4、snake_case_name 会被误判成斜体。
+    text = re.sub(r'(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])', r'<em>\1</em>', text)
+    text = re.sub(r'(?<![\w_])_(?!\s)(.+?)(?<!\s)_(?![\w_])', r'<em>\1</em>', text)
+
     # 行内代码 `code`
     text = re.sub(r'`(.+?)`', r'<code style="background:#f5f5f5;padding:2px 4px;font-size:13px;border-radius:2px;">\1</code>', text)
-    
+
     # 链接 [text](url)
-    text = re.sub(r'\[(.+?)\]\((.+?)\)', r'<a href="\2" target="_blank" style="color:#3a5a8a;text-decoration:underline;">\1</a>', text)
-    
+    # 微信正文里 <a> 外链不可点击（只显示文字），所以不输出 <a>，改成「文字（url）」让读者可复制。
+    text = re.sub(r'\[(.+?)\]\((\S+?)\)', lambda m: _render_link(m.group(1), m.group(2)), text)
+
     return text
+
+
+def _render_link(label, url):
+    """微信正文外链不可点击：公众号文章链接保留 <a>，其余降级为可见文本。"""
+    # URL 已经经过上面的 HTML 转义（& 变成 &amp;），放进属性里是安全的
+    if url.startswith(('https://mp.weixin.qq.com/', 'http://mp.weixin.qq.com/')):
+        return f'<a href="{url}" style="color:#3a5a8a;text-decoration:underline;">{label}</a>'
+    return f'{label}（{url}）'
 
 
 # ============================================================================
@@ -376,14 +395,6 @@ def convert_to_html(blocks, style_name="清新文艺", style_config=None):
         config = get_style_config("清新文艺")
     
     html_parts = []
-    
-    # 开始标签
-    html_parts.append(f'<section style="margin:{config["container_margin"]};max-width:{config["max_width"]};">')
-    
-    for block in blocks:
-        block_type = block['type']
-        
-    html_parts = []
 
     # 开始标签
     html_parts.append(f'<section style="margin:{config["container_margin"]};max-width:{config["max_width"]};">')
@@ -417,7 +428,8 @@ def convert_to_html(blocks, style_name="清新文艺", style_config=None):
 
         # ========== 引用块 ==========
         elif block_type == 'quote':
-            content = parse_inline_styles(block['content'].replace('\n', '<br/>'))
+            # 先转义+行内解析，再把换行换成 <br/>（反过来会把 <br/> 也转义掉）
+            content = parse_inline_styles(block['content']).replace('\n', '<br/>')
             html_parts.append(render('quote', content=content))
 
         # ========== 无序 / 有序列表 ==========

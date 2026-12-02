@@ -32,3 +32,6 @@ __pycache__/
 # 若将来改为外部托管，需要 git rm --cached 后才能真正生效。
 pdfs/
 *.pdf
+
+# extract_style.py 运行时生成的风格库（每个用户本地不同，不入库）
+templates/extracted_styles.json
